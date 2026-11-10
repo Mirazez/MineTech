@@ -4,6 +4,7 @@ import me.mozarez.aurora.minetech.core.energy.Energy
 import org.bukkit.plugin.java.JavaPlugin
 
 interface EnergyApi {
+
     fun getInternalEnergy(energyId: String)             : Energy
     fun getEnergy(pluginName: String, energyId: String) : Energy?
 

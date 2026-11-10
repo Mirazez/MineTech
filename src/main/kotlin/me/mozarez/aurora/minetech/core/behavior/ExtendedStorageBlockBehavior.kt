@@ -155,7 +155,7 @@ class ExtendedStorageBlockBehavior(
                     section.getBoolean(ALLOW_INPUT, true),
                     section.getBoolean(ALLOW_OUTPUT, true),
                     BlockBehaviorFactory.getOptionalProperty(block, "open", Boolean::class.java),
-                    section.getValue(DATA_KEY, { it.getAsNonEmptyString() }, "craftengine:simple_storage")
+                    section.getValue(DATA_KEY, { it.getAsNonEmptyString() }, "minetech:extended_storage")
                 )
             }
         }
