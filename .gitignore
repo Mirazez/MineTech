@@ -14,7 +14,7 @@ run/
 server/
 logs/
 *.log
-
+dist/
 # Секреты
 .env
 local.properties

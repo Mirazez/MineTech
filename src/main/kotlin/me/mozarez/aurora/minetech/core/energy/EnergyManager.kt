@@ -1,0 +1,47 @@
+package me.mozarez.aurora.minetech.core.energy
+
+import me.mozarez.aurora.minetech.MineTech.Companion.instance
+import me.mozarez.aurora.minetech.api.EnergyApi
+import org.bukkit.plugin.java.JavaPlugin
+
+class EnergyManager : EnergyApi {
+
+    private val energies = mutableMapOf<String, Energy>()
+
+    override fun getInternalEnergy(energyId: String) = getEnergy(instance.name, energyId)!!
+    override fun getEnergy(pluginName: String, energyId: String): Energy? = energies[wrapToId(pluginName, energyId)]
+
+    override fun register(plugin: JavaPlugin, energy: Energy) {
+        val id = wrapToId(plugin.name, energy.id)
+        if (!energies.containsKey(id)) {
+            energies[id] = energy.also {
+                instance.componentLogger.debug("Energy $id is successfully registered!")
+            }
+            return
+        }
+        throw IllegalArgumentException("Energy with id $id is already registered.")
+    }
+
+    override fun unregister(plugin: JavaPlugin, energy: Energy) {
+        val id = wrapToId(plugin.name, energy.id)
+        if (energies.remove(id) == null) {
+            throw IllegalArgumentException("Energy with id $id was not registered.")
+        }
+    }
+
+    fun start() {
+        registerDefaultEnergies()
+    }
+
+    fun stop() {
+
+    }
+
+    private fun registerDefaultEnergies() {
+        listOf(Energy("EU"), Energy("CU"), Energy("HU")).forEach {
+            register(instance, it)
+        }
+    }
+
+    private fun wrapToId(pluginName: String, energyId: String) = "${pluginName}-$energyId"
+}

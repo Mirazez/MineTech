@@ -3,26 +3,31 @@ import net.minecrell.pluginyml.paper.PaperPluginDescription
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-val minecraft = "1.21.8"
-
 plugins {
     kotlin("jvm")                     version "2.4.10"
     id("com.gradleup.shadow")         version "9.6.1"
 
     id("de.eldoria.plugin-yml.paper") version "0.9.0"
-    id("xyz.jpenilla.run-paper")      version "3.1.0"
 
     id("maven-publish")
 }
 
+val minecraft   = "1.21.4"
+val craftengine = "26.10"
+
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.momirealms.net/releases/")
     mavenLocal()
 }
 
 dependencies {
     compileOnly("dev.folia:folia-api:$minecraft-R0.1-SNAPSHOT")
+
+    compileOnly("net.momirealms:craft-engine-core:$craftengine")
+    compileOnly("net.momirealms:craft-engine-bukkit:$craftengine")
+    compileOnly("net.momirealms:craft-engine-bukkit-proxy:${craftengine}")
 
     paperLibrary("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
 }
@@ -40,9 +45,11 @@ paper {
     foliaSupported        = true
 
     serverDependencies {
-        register("ARPLib") {
+        register("CraftEngine") {
             load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+            joinClasspath = true
         }
+
     }
 }
 
@@ -52,11 +59,9 @@ kotlin {
 
 version = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yy.L.d"))
 
-runPaper.folia.registerTask()
-
 tasks {
-    runServer {
-        minecraftVersion(minecraft)
+    test {
+        useJUnitPlatform()
     }
     generatePaperPluginDescription {
         repos.set(repos.get().filterValues { !it.startsWith("file:") })
