@@ -4,6 +4,8 @@ import me.mozarez.aurora.minetech.MineTech.Companion.instance
 import me.mozarez.aurora.minetech.api.EnergyApi
 import org.bukkit.plugin.java.JavaPlugin
 
+data class Energy(val id: String, val display: String)
+
 class EnergyManager : EnergyApi {
 
     private val energies = mutableMapOf<String, Energy>()
@@ -38,10 +40,10 @@ class EnergyManager : EnergyApi {
     }
 
     private fun registerDefaultEnergies() {
-        listOf(Energy("EU"), Energy("CU"), Energy("HU")).forEach {
+        listOf(Energy("energy_units", "EU"), Energy("kinetic_units", "KU"), Energy("heat_units", "HU")).forEach {
             register(instance, it)
         }
     }
 
-    private fun wrapToId(pluginName: String, energyId: String) = "${pluginName}-$energyId"
+    private fun wrapToId(pluginName: String, energyId: String) = "${pluginName.lowercase()}:${energyId.lowercase()}"
 }
