@@ -1,23 +1,24 @@
-package me.mozarez.aurora.minetech.core.energy
+package me.mozarez.aurora.minetech.core.managers
 
 import me.mozarez.aurora.minetech.MineTech.Companion.instance
 import me.mozarez.aurora.minetech.api.EnergyApi
+import net.momirealms.craftengine.core.util.Key
 import org.bukkit.plugin.java.JavaPlugin
 
 data class Energy(val id: String, val display: String)
 
 class EnergyManager : EnergyApi {
 
-    private val energies = mutableMapOf<String, Energy>()
+    private val energies = mutableMapOf<Key, Energy>()
 
-    override fun getInternalEnergy(energyId: String) = getEnergy(instance.name, energyId)!!
-    override fun getEnergy(pluginName: String, energyId: String): Energy? = energies[wrapToId(pluginName, energyId)]
+    override fun getInternalEnergy(energyId: String) = getEnergy(wrapToId(instance.name, energyId))!!
+    override fun getEnergy(energyId: Key): Energy? = energies[energyId]
 
     override fun register(plugin: JavaPlugin, energy: Energy) {
         val id = wrapToId(plugin.name, energy.id)
         if (!energies.containsKey(id)) {
             energies[id] = energy.also {
-                instance.componentLogger.debug("Energy $id is successfully registered!")
+                instance.componentLogger.debug("Energy {} is successfully registered!", id)
             }
             return
         }
@@ -40,10 +41,14 @@ class EnergyManager : EnergyApi {
     }
 
     private fun registerDefaultEnergies() {
-        listOf(Energy("energy_units", "EU"), Energy("kinetic_units", "KU"), Energy("heat_units", "HU")).forEach {
+        listOf(
+            Energy("energy_units", "EU"),
+            Energy("kinetic_units", "KU"),
+            Energy("heat_units", "HU")
+        ).forEach {
             register(instance, it)
         }
     }
 
-    private fun wrapToId(pluginName: String, energyId: String) = "${pluginName.lowercase()}:${energyId.lowercase()}"
+    private fun wrapToId(pluginName: String, energyId: String) = Key(pluginName.lowercase(), energyId.lowercase())
 }
