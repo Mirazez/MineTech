@@ -1,0 +1,6 @@
+lang#items:
+  en:
+    item.minetech.industrial_container: "Industrial Container"
+lang#blocks:
+  en:
+    block_name:minetech:industrial_container: "Industrial Container"

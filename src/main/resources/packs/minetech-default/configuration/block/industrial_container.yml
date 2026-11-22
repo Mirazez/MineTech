@@ -1,0 +1,29 @@
+items:  
+  minetech:industrial_container:  
+    data:  
+      item_name: "<!i><lang:item.minetech.industrial_container>"
+    model: minetech:block/industrial_container
+    behavior:  
+      type: block_item  
+      block: minetech:industrial_container
+
+blocks:
+  minetech:industrial_container:
+    behavior:
+      type: minetech:industrial_container
+      capacity:
+        energies:
+          minetech:energy_units: 2048
+        fluids:
+          minetech:water: 2048
+          minetech:lava: 1024
+
+    state:  
+      auto_state: note_block  
+      model:  
+        path: minetech:block/industrial_container  
+        generation:
+          parent: minecraft:block/cube_top
+          textures:
+            top: minetech:block/industrial_container/industrial_container_top
+            side: minetech:block/industrial_container/industrial_container_side

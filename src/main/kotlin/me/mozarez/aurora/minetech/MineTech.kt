@@ -5,8 +5,10 @@ import me.mozarez.aurora.minetech.api.FluidApi
 import me.mozarez.aurora.minetech.core.behavior.IndustrialContainerBehavior
 import me.mozarez.aurora.minetech.core.managers.EnergyManager
 import me.mozarez.aurora.minetech.core.managers.FluidManager
+import me.mozarez.aurora.minetech.utils.ResourceUtil
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors
 import net.momirealms.craftengine.core.util.Key
+import org.bukkit.configuration.MemorySection
 import org.bukkit.plugin.java.JavaPlugin
 
 class MineTech : JavaPlugin() {
@@ -23,6 +25,9 @@ class MineTech : JavaPlugin() {
 
     override fun onLoad() {
         instance = this
+        saveDefaultConfig()
+        saveDefaultAssets()
+
         energyManager = EnergyManager().also { it.start() }
         fluidManager  = FluidManager() .also { it.start() }
 
@@ -39,10 +44,27 @@ class MineTech : JavaPlugin() {
     }
 
     private fun registerBehaviors() {
-        BlockBehaviors.register(Key.of("minetech", "energy_container"), IndustrialContainerBehavior.FACTORY)
+        BlockBehaviors.register(Key.of("minetech", "industrial_container"), IndustrialContainerBehavior.FACTORY)
     }
 
     private fun registerListeners() {
 
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun saveDefaultAssets() {
+        val resourceUtil = ResourceUtil()
+        (config["assets"] as? MemorySection)?.getValues(false)?.forEach { (key, value) ->
+            val id = "minetech-${key.substringAfter("generate-")}"
+            if (value as? Boolean == true) {
+                resourceUtil.saveResourceFolder(this, "packs/$id", "plugins/CraftEngine/resources").also {
+                    "Default pack $id saved to CraftEngine".logInfo()
+                }
+            }
+        }
+    }
+
+    private fun String.logInfo() {
+        componentLogger.info(this)
     }
 }
