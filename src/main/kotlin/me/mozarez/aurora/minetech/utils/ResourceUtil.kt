@@ -3,21 +3,21 @@ package me.mozarez.aurora.minetech.utils
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.jar.JarFile
 import kotlin.io.path.Path
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.pathString
 
 internal class ResourceUtil {
 
-    fun saveResourceFolder(plugin: JavaPlugin, path: String, to: String = plugin.dataPath.pathString) = saveResourceFolder(plugin, Path(path), Path(to))
-    fun saveResourceFolder(plugin: JavaPlugin, path: Path  , to: Path   = plugin.dataPath)  {
+    fun saveResourceFolder(plugin: JavaPlugin, internalPathString: String, savePathString: String = plugin.dataPath.pathString)  {
+        val internalPath = Path(internalPathString); val savePath = Path(savePathString)
         try {
             JarFile(File(this.javaClass.protectionDomain.codeSource.location.toURI())).use { jarFile ->
-                jarFile.entries().asSequence().filter { it.name.replace('/', '\\').startsWith(path.pathString) }.forEach { entry ->
-                    val path = Path(to.pathString, entry.name.replace('/', '\\').substringAfter(path.parent.pathString))
-                    if (File(path.pathString).exists()) return@forEach
+                jarFile.entries().asSequence().filter { it.name.startsWith(internalPath.invariantSeparatorsPathString) }.forEach { entry ->
+                    val path = Path(savePath.invariantSeparatorsPathString, entry.name.substringAfter(internalPath.parent.invariantSeparatorsPathString))
                     Files.createDirectories(path.parent)
+                    if (File(path.invariantSeparatorsPathString).exists()) return@forEach
                     jarFile.getInputStream(entry).use { inputStream ->
                         Files.copy(inputStream, path)
                     }
