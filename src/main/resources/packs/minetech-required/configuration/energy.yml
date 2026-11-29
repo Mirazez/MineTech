@@ -1,0 +1,7 @@
+energy:
+  minetech:energy_units:
+    display: "EU"
+  minetech:kinetic_units:
+    display: "KU"
+  minetech:heat_units:
+    display: "HU"

@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 plugins {
     kotlin("jvm")                     version "2.4.10"
     id("com.gradleup.shadow")         version "9.6.1"
+    id("co.uzzu.dotenv.gradle")       version "4.0.0"
 
     id("de.eldoria.plugin-yml.paper") version "0.9.0"
 
@@ -58,6 +59,22 @@ kotlin {
 }
 
 version = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yy.L.d"))
+
+tasks.register("cleanServerFull") {
+    val serverFolder = "${env.server_folder.value}/plugins"
+    val files = ArrayList<File>()
+    File(serverFolder).listFiles { it.nameWithoutExtension.startsWith(project.name, true) }?.let { files += it }
+    File("$serverFolder/craftEngine/resources").listFiles() { it.nameWithoutExtension.startsWith(project.name, true) }?.let { files += it }
+
+    for (file in files) file.deleteRecursively()
+}
+
+tasks.register<Copy>("copyToServer") {
+    val pluginFolder = "${env.server_folder.value}/plugins"
+
+    from(tasks.named("shadowJar"))
+    into(pluginFolder)
+}
 
 tasks {
     test {

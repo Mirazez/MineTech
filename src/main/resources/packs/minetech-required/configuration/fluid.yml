@@ -1,0 +1,7 @@
+fluids:
+  minecraft:water:
+    display: "<lang:block.minecraft.water>"
+    color: "#3F76E4"
+  minecraft:lava:
+    display: "<lang:block.minecraft.lava>"
+    color: "#D45A12"

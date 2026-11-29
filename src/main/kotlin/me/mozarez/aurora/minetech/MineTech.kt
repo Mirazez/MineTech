@@ -7,6 +7,7 @@ import me.mozarez.aurora.minetech.core.managers.EnergyManager
 import me.mozarez.aurora.minetech.core.managers.FluidManager
 import me.mozarez.aurora.minetech.utils.ResourceUtil
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors
+import net.momirealms.craftengine.core.plugin.CraftEngine
 import net.momirealms.craftengine.core.util.Key
 import org.bukkit.configuration.MemorySection
 import org.bukkit.plugin.java.JavaPlugin
@@ -16,8 +17,8 @@ class MineTech : JavaPlugin() {
     companion object {
         internal lateinit var instance      : MineTech      private set
 
-        private lateinit var energyManager  : EnergyManager
-        private lateinit var fluidManager   : FluidManager
+        internal lateinit var energyManager  : EnergyManager
+        internal lateinit var fluidManager   : FluidManager
     }
 
     fun getEnergyManager(): EnergyApi = energyManager
@@ -31,6 +32,12 @@ class MineTech : JavaPlugin() {
         energyManager = EnergyManager().also { it.start() }
         fluidManager  = FluidManager() .also { it.start() }
 
+        CraftEngine.instance().packManager().apply {
+            registerConfigSectionParser(energyManager.getParser())
+            registerConfigSectionParser(fluidManager.getParser())
+        }
+
+
         registerBehaviors()
     }
 
@@ -41,6 +48,11 @@ class MineTech : JavaPlugin() {
     override fun onDisable() {
         energyManager.stop()
         fluidManager.stop()
+
+        CraftEngine.instance().packManager().apply {
+            unregisterConfigSectionParser(energyManager.getParser())
+            unregisterConfigSectionParser(fluidManager.getParser())
+        }
     }
 
     private fun registerBehaviors() {

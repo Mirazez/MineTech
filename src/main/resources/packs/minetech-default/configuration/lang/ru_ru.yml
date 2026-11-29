@@ -1,6 +1,6 @@
 lang#items:
   ru:
-    item.minetech.industrial_container: "Индустриальное Хранилище"
+    item.minetech.industrial_container: "Промышленное хранилище"
 lang#blocks:
   ru:
-    block_name:minetech:industrial_container: "Индустриальное Хранилище"
+    block_name:minetech:industrial_container: "Промышленное хранилище"

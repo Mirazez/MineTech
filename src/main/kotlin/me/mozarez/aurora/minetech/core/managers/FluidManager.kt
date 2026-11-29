@@ -2,52 +2,55 @@ package me.mozarez.aurora.minetech.core.managers
 
 import me.mozarez.aurora.minetech.MineTech.Companion.instance
 import me.mozarez.aurora.minetech.api.FluidApi
+import net.momirealms.craftengine.core.pack.Pack
+import net.momirealms.craftengine.core.plugin.config.ConfigKeys
+import net.momirealms.craftengine.core.plugin.config.ConfigSection
+import net.momirealms.craftengine.core.plugin.config.IdSectionConfigParser
+import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage
 import net.momirealms.craftengine.core.util.Key
-import org.bukkit.plugin.java.JavaPlugin
+import java.awt.Color
+import java.nio.file.Path
 
-data class Fluid(val id: String, val color: Int)
+data class Fluid(val id: String, val display: String, val color: Int)
 
-class FluidManager : FluidApi {
+internal class FluidManager : FluidApi {
 
     private val fluids = mutableMapOf<Key, Fluid>()
 
     override fun getInternalFluid(fluidId: String) = getFluid(wrapToId(instance.name, fluidId))!!
     override fun getFluid(fluidId: Key): Fluid? = fluids[fluidId]
 
-    override fun register(plugin: JavaPlugin, fluid: Fluid) {
-        val id = wrapToId(plugin.name, fluid.id)
-        if (!fluids.containsKey(id)) {
-            fluids[id] = fluid.also {
-                instance.componentLogger.debug("Fluid {} is successfully registered!", id)
-            }
-            return
-        }
-        throw IllegalArgumentException("Fluid with id $id is already registered.")
+    fun register(namespace: String, fluid: Fluid) {
+        val id = wrapToId(namespace, fluid.id)
+        fluids[id] = fluid
     }
 
-    override fun unregister(plugin: JavaPlugin, fluid: Fluid) {
-        val id = wrapToId(plugin.name, fluid.id)
-        if (fluids.remove(id) == null) {
-            throw IllegalArgumentException("Fluid with id $id was not registered.")
-        }
+    fun unregister(key: Key) {
+        fluids.remove(key)
     }
 
     fun start() {
-        registerDefaultFluids()
+
     }
 
     fun stop() {
-
-    }
-
-    private fun registerDefaultFluids() {
-        listOf(
-            Fluid("water", 0x3F76E4),
-            Fluid("lava" , 0xD45A12)
-        ).forEach {
-            register(instance, it)
-        }
+        fluids.keys.forEach { key -> unregister(key) }
     }
 
     private fun wrapToId(pluginName: String, fluidId: String) = Key(pluginName.lowercase(), fluidId.lowercase())
+
+    fun getParser() = lazy { object : IdSectionConfigParser() {
+        override fun type() = Key("minetech", "fluid")
+        override fun sectionId(): Array<out String> =  ConfigKeys.of("fluid(s)")
+
+        override fun loadingStage() = LoadingStage("fluids")
+        override fun count() = fluids.keys.count()
+
+        override fun parseSection(pack: Pack, path: Path, id: Key, section: ConfigSection) {
+            val display = section.getNonNullString("display")
+            val color   = Color.decode(section.getNonNullString("color")).rgb
+            register(id.namespace, Fluid(id.value, display, color))
+        }
+    } }.value
+
 }
