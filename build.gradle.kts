@@ -55,7 +55,7 @@ paper {
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(21)
 }
 
 version = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yy.L.d"))

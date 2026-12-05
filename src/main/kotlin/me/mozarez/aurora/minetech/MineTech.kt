@@ -33,8 +33,8 @@ class MineTech : JavaPlugin() {
         fluidManager  = FluidManager() .also { it.start() }
 
         CraftEngine.instance().packManager().apply {
-            registerConfigSectionParser(energyManager.getParser())
-            registerConfigSectionParser(fluidManager.getParser())
+            registerConfigSectionParser(energyManager.parser)
+            registerConfigSectionParser(fluidManager.parser)
         }
 
 
@@ -50,8 +50,8 @@ class MineTech : JavaPlugin() {
         fluidManager.stop()
 
         CraftEngine.instance().packManager().apply {
-            unregisterConfigSectionParser(energyManager.getParser())
-            unregisterConfigSectionParser(fluidManager.getParser())
+            unregisterConfigSectionParser(energyManager.parser)
+            unregisterConfigSectionParser(fluidManager.parser)
         }
     }
 

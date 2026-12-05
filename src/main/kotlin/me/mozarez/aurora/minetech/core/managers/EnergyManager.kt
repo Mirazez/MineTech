@@ -34,12 +34,12 @@ internal class EnergyManager : EnergyApi {
     }
 
     fun stop() {
-        energies.keys.forEach { key -> unregister(key) }
+        energies.keys.toList().forEach(::unregister)
     }
 
     private fun wrapToId(pluginName: String, energyId: String) = Key(pluginName.lowercase(), energyId.lowercase())
 
-    fun getParser() = lazy { object : IdSectionConfigParser() {
+    val parser = object : IdSectionConfigParser() {
         override fun type() = Key("minetech", "energy")
         override fun sectionId(): Array<out String> = ConfigKeys.of("energ(y|ies)")
 
@@ -50,5 +50,5 @@ internal class EnergyManager : EnergyApi {
             val display = section.getNonNullString("display")
             energyManager.register(id.namespace, Energy(id.value, display))
         }
-    } }.value
+    }
 }

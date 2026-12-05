@@ -34,12 +34,12 @@ internal class FluidManager : FluidApi {
     }
 
     fun stop() {
-        fluids.keys.forEach { key -> unregister(key) }
+        fluids.keys.toList().forEach(::unregister)
     }
 
     private fun wrapToId(pluginName: String, fluidId: String) = Key(pluginName.lowercase(), fluidId.lowercase())
 
-    fun getParser() = lazy { object : IdSectionConfigParser() {
+    val parser = object : IdSectionConfigParser() {
         override fun type() = Key("minetech", "fluid")
         override fun sectionId(): Array<out String> =  ConfigKeys.of("fluid(s)")
 
@@ -51,6 +51,6 @@ internal class FluidManager : FluidApi {
             val color   = Color.decode(section.getNonNullString("color")).rgb
             register(id.namespace, Fluid(id.value, display, color))
         }
-    } }.value
+    }
 
 }
